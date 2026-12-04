@@ -16,7 +16,7 @@ export function cleanEvent(e) {
   if (!id || !title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   return {
     id, date, title,
-    who: e.who === 'b' ? 'b' : 'a',
+    who: ['b', 'both'].includes(e.who) ? e.who : 'a',
     slot: ['am', 'pm', 'eve'].includes(e.slot) ? e.slot : '',
     color: ['pink', 'yellow', 'purple', 'blue', 'green'].includes(e.color) ? e.color : '',
     createdAt: Number(e.createdAt) || Date.now(),

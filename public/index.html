@@ -106,8 +106,15 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 .slots button{flex:1;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;font-family:inherit}
 .slots button.on{border-color:var(--violet);background:#EEF7FE}
 .who{display:flex;gap:8px}
-.who button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer}
-.who button img{width:32px}
+.who button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;padding:0 4px;white-space:nowrap}
+.who button img{width:28px}
+.pair{display:inline-flex;align-items:center}
+.pair img{width:24px}
+.pair img:last-child{margin-left:-11px}
+.chip .pair img{width:12px}
+.chip .pair img:last-child{margin-left:-6px}
+.item .pair img{width:38px}
+.item .pair img:last-child{margin-left:-16px}
 .who button.on{border-color:var(--violet);background:#EEF7FE}
 .colors{display:flex;gap:10px}
 .colors button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
@@ -174,6 +181,7 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
       <div class="who">
         <button type="button" data-who="a"><img src="img/avatar_white.png" alt="">현우</button>
         <button type="button" data-who="b"><img src="img/avatar_purple.png" alt="">서영</button>
+        <button type="button" data-who="both"><span class="pair"><img src="img/avatar_white.png" alt=""><img src="img/avatar_purple.png" alt=""></span>둘 다</button>
       </div></div>
     <div class="f"><label>색깔</label><div class="colors" id="colors"></div></div>
     <div class="btns">
@@ -219,9 +227,12 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 
 <script>
 const $=id=>document.getElementById(id);
-const NAMES={a:'현우',b:'서영'};
+const NAMES={a:'현우',b:'서영',both:'둘 다'};
 const AVATAR={a:'img/avatar_white.png',b:'img/avatar_purple.png'};
-const DEFAULT_COLOR={a:'pink',b:'blue'};
+const avatarHtml=w=>w==='both'
+  ?`<span class="pair"><img src="${AVATAR.a}" alt=""><img src="${AVATAR.b}" alt=""></span>`
+  :`<img src="${AVATAR[w]}" alt="">`;
+const DEFAULT_COLOR={a:'pink',b:'blue',both:'yellow'};
 const SLOTS={am:'오전',pm:'오후',eve:'저녁'}, SLOT_ORDER={am:1,pm:2,eve:3};
 const COLORS=['pink','yellow','purple','blue','green'];
 const DOW=['일','월','화','수','목','금','토'];
@@ -240,7 +251,7 @@ let offline=false;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sortEv=(a,b)=>(SLOT_ORDER[a.slot]||0)-(SLOT_ORDER[b.slot]||0)||a.createdAt-b.createdAt;
-const byDate=()=>{const m={};events.filter(e=>!filter||e.who===filter).forEach(e=>(m[e.date]=m[e.date]||[]).push(e));Object.values(m).forEach(l=>l.sort(sortEv));return m;};
+const byDate=()=>{const m={};events.filter(e=>!filter||e.who===filter||e.who==='both').forEach(e=>(m[e.date]=m[e.date]||[]).push(e));Object.values(m).forEach(l=>l.sort(sortEv));return m;};
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,1800);}
 
@@ -282,7 +293,7 @@ function render(){
     if(d.getDay()===0)cls.push('sun'); if(d.getDay()===6)cls.push('sat');
     if(k===todayKey)cls.push('today'); if(k===selected)cls.push('sel');
     const list=map[k]||[];
-    const chips=list.slice(0,2).map(e=>`<div class="chip ${e.color||DEFAULT_COLOR[e.who]}"><img src="${AVATAR[e.who]}" alt=""><span>${esc(e.title)}</span></div>`).join('')
+    const chips=list.slice(0,2).map(e=>`<div class="chip ${e.color||DEFAULT_COLOR[e.who]}">${avatarHtml(e.who)}<span>${esc(e.title)}</span></div>`).join('')
       +(list.length>2?`<div class="more">+${list.length-2}</div>`:'');
     h+=`<div class="${cls.join(' ')}" data-k="${k}"><span class="n">${d.getDate()}</span>${chips}</div>`;
   }
@@ -295,7 +306,7 @@ function renderDay(map){
   const list=(map||byDate())[selected]||[];
   $('dayList').innerHTML=list.length?list.map(e=>{
     const t=SLOTS[e.slot]||'하루 종일';
-    return `<div class="item ${e.color||DEFAULT_COLOR[e.who]}" data-id="${e.id}"><img src="${AVATAR[e.who]}" alt="">
+    return `<div class="item ${e.color||DEFAULT_COLOR[e.who]}" data-id="${e.id}">${avatarHtml(e.who)}
       <div><div class="t">${esc(e.title)}</div><div class="h">${NAMES[e.who]} · ${t}</div></div><span class="dots">···</span></div>`;
   }).join(''):'<div class="empty">일정이 없어요</div>';
 }
@@ -310,7 +321,7 @@ document.querySelector('.people').onclick=e=>{const b=e.target.closest('.person'
   filter=filter===b.dataset.who?'':b.dataset.who;
   document.querySelector('.people').classList.toggle('filtered',!!filter);
   document.querySelectorAll('.person').forEach(x=>x.classList.toggle('on',x.dataset.who===filter));
-  $('filterNote').hidden=!filter;$('filterNote').textContent=filter?`${NAMES[filter]} 일정만 보는 중 · 한 번 더 누르면 전체`:'';
+  $('filterNote').hidden=!filter;$('filterNote').textContent=filter?`${NAMES[filter]} 일정만 보는 중(둘 다 함께하는 일정 포함) · 한 번 더 누르면 전체`:'';
   render();};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render();};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render();};
@@ -347,7 +358,7 @@ $('form').onsubmit=async e=>{
     date:$('fDate').value,title:$('fTitle').value.trim(),slot:fSlot,
     who:fWho,color:fColor,createdAt:editing?editing.createdAt:Date.now()};
   if(!ev.title||!ev.date)return;
-  localStorage.setItem('cal-me',fWho);
+  if(fWho!=='both')localStorage.setItem('cal-me',fWho);
   try{events=(await api({action:'save',event:ev})).events;selected=ev.date;
     const [y,m]=ev.date.split('-').map(Number);view=new Date(y,m-1,1);
     closeForm();render();toast(editing?'수정했어요':'등록했어요');}
