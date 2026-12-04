@@ -138,7 +138,6 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 #intro h1{margin:0;font-size:clamp(30px,10vw,42px);font-weight:400;color:#4A3A3A;letter-spacing:1px}
 #intro .sub{margin:10px 0 22px;padding:7px 18px;border-radius:999px;background:#fff;color:#4A4A55;font-size:15px;box-shadow:0 2px 8px #5aa9e61c}
 #intro .chars{width:86%}
-#intro .start{margin-top:28px;width:74%;height:52px;border:0;border-radius:999px;background:linear-gradient(#86C8F2,#4FA3DE);color:#fff;font-size:22px;font-family:inherit;box-shadow:0 4px 12px #3e8fd040;cursor:pointer}
 #intro .fx{position:absolute;pointer-events:none}
 #intro .heart{animation:bob 2.6s ease-in-out infinite}
 #intro .tw{animation:twinkle 2s ease-in-out infinite}
@@ -218,7 +217,6 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
     <img class="fx ray" src="img/decor_rays.png" style="right:2%;top:46%;width:10%;animation-delay:.3s" alt="">
     <img class="fx ray" src="img/decor_rays.png" style="left:2%;top:48%;width:10%;scale:-1 1;animation-delay:1s" alt="">
     <img class="chars" src="img/intro_chars.png" alt="">
-    <button class="start" id="introGo">시작하기</button>
   </div>
 </div>
 
@@ -405,14 +403,14 @@ $('lockForm').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 // 인트로: 마지막으로 본 지 5시간이 지났으면 다시 보여 줌
-const INTRO_KEY='cal-intro-at', INTRO_GAP=5*3600e3;
+const INTRO_KEY='cal-intro-at', INTRO_GAP=3*3600e3, INTRO_SHOW=1600;
 function maybeIntro(){
   if(Date.now()-Number(localStorage.getItem(INTRO_KEY)||0)<INTRO_GAP)return;
   localStorage.setItem(INTRO_KEY,Date.now());
   const el=$('intro');el.classList.remove('bye');el.hidden=false;
+  setTimeout(closeIntro,INTRO_SHOW);
 }
 function closeIntro(){const el=$('intro');if(el.hidden)return;el.classList.add('bye');setTimeout(()=>{el.hidden=true;},450);}
-$('introGo').onclick=closeIntro;
 $('intro').onclick=closeIntro;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeIntro();});
 maybeIntro();
