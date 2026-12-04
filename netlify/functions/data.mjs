@@ -18,6 +18,7 @@ export function cleanEvent(e) {
     id, date, title,
     who: ['b', 'both'].includes(e.who) ? e.who : 'a',
     slot: ['am', 'pm', 'eve'].includes(e.slot) ? e.slot : '',
+    groupId: String(e.groupId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20),
     color: ['pink', 'yellow', 'purple', 'blue', 'green'].includes(e.color) ? e.color : '',
     createdAt: Number(e.createdAt) || Date.now(),
   };

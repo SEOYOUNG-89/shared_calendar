@@ -378,11 +378,12 @@ $('form').onsubmit=async e=>{
   const dates=isRange?dateRange(startDate,$('fEndDate').value):[startDate];
   if(isRange&&dates[0]>$('fEndDate').value){toast('종료일은 시작일보다 뒤여야 해요');return;}
   if(fWho!=='both')localStorage.setItem('cal-me',fWho);
+  const groupId=(isRange&&dates.length>1)?Date.now().toString(36)+Math.random().toString(36).slice(2,6):(editing?editing.groupId:'');
   try{
     let data;
     for(const d of dates){
       const ev={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'-'+d.replace(/-/g,''),
-        date:d,title,slot:fSlot,who:fWho,color:fColor,createdAt:editing?editing.createdAt:Date.now()};
+        date:d,title,slot:fSlot,who:fWho,color:fColor,groupId,createdAt:editing?editing.createdAt:Date.now()};
       data=await api({action:'save',event:ev});
     }
     events=data.events; selected=dates[0];
@@ -393,8 +394,22 @@ $('form').onsubmit=async e=>{
   catch(err){if(err.code!=='auth')toast('저장하지 못했어요');}
 };
 $('delBtn').onclick=async()=>{
-  if(!editing||!confirm(`'${editing.title}' 일정을 지울까요?`))return;
-  try{events=(await api({action:'remove',id:editing.id})).events;closeForm();render();toast('지웠어요');}
+  if(!editing)return;
+  const group=editing.groupId?events.filter(e=>e.groupId===editing.groupId):[];
+  let all=false;
+  if(group.length>1){
+    const r=confirm(`'${editing.title}' 일정은 ${group.length}일에 걸쳐 반복 등록돼 있어요.
+
+확인: 전체 ${group.length}일 모두 지우기
+취소: 이 날(${editing.date})만 지우기`);
+    all=r;
+  } else if(!confirm(`'${editing.title}' 일정을 지울까요?`)) return;
+  try{
+    let data;
+    const ids=all?group.map(e=>e.id):[editing.id];
+    for(const id of ids) data=await api({action:'remove',id});
+    events=data.events; closeForm();render();toast(all?`${ids.length}일 일정을 지웠어요`:'지웠어요');
+  }
   catch(err){if(err.code!=='auth')toast('지우지 못했어요');}
 };
 $('lockForm').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim();if(!v)return;
