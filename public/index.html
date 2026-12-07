@@ -140,7 +140,16 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 #intro svg.fx{aspect-ratio:1;height:auto}
 #intro h1{margin:0;white-space:nowrap;font-size:clamp(24px,7.4vw,34px);color:#fff;letter-spacing:1px;text-shadow:0 0 12px #FFB8D9,0 0 26px #B48CFF,0 2px 0 #5B3F8C}
 #intro .sub{margin:10px 0 22px;padding:7px 18px;border-radius:999px;background:#ffffff26;color:#fff;border:1px solid #ffffff55;font-size:15px;box-shadow:0 0 14px #ffffff30}
-#intro .chars{width:86%}
+#intro .chars{width:86%;transform-origin:50% 100%;animation:cheer 1.5s ease-out .1s both}
+@keyframes cheer{
+  0%{transform:translateY(40px) scale(.7);opacity:0}
+  12%{transform:translateY(0) scale(1.06,.92);opacity:1}
+  26%{transform:translateY(-22px) scale(.95,1.07) rotate(-3deg)}
+  42%{transform:translateY(0) scale(1.06,.92) rotate(0)}
+  52%{transform:translateY(0) scale(1.08,.9)}
+  68%{transform:translateY(-28px) scale(.94,1.09) rotate(3deg)}
+  86%{transform:translateY(0) scale(1.07,.92) rotate(0)}
+  100%{transform:translateY(0) scale(1)}}
 #intro .fx{position:absolute;pointer-events:none}
 #intro .fx{opacity:0}
 #intro .heart{animation:pop .5s cubic-bezier(.3,1.7,.5,1) var(--d) forwards,rise 1.6s ease-out calc(var(--d) + .5s) forwards}
