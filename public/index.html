@@ -439,9 +439,9 @@ $('lockForm').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim
   try{events=(await api()).events;render();}catch(err){if(err.code==='auth')$('lockMsg').textContent='암호가 맞지 않아요.';}};
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
-// 앱을 열 때마다 2.7초. 홈 화면 앱은 닫아도 뒤에 남아 있는 경우가 많아서,
+// 앱을 열 때마다 2.4초. 홈 화면 앱은 닫아도 뒤에 남아 있는 경우가 많아서,
 // 5분 넘게 다른 앱에 있다가 돌아오면 '다시 연 것'으로 보고 한 번 더 보여 줌
-const INTRO_SHOW=2700, AWAY_GAP=5*60e3;
+const INTRO_SHOW=2400, AWAY_GAP=5*60e3;
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();});
 function maybeIntro(fromBackground){
