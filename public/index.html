@@ -52,6 +52,10 @@ header .spark{position:absolute;right:14px;top:4px;width:28px}
 .person{font-family:inherit;color:var(--ink);cursor:pointer;transition:opacity .15s,transform .15s}
 .people.filtered .person:not(.on){opacity:.4;filter:grayscale(.6)}
 .person.on{border-color:var(--violet);transform:translateY(-1px)}
+.newBadge{align-self:flex-end;display:flex;align-items:center;gap:3px;padding:4px 9px;border:0;border-radius:999px;background:linear-gradient(#FF9DBB,#F0709A);color:#fff;font-size:12px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #f0709a55;animation:nb 1.6s ease-in-out infinite}
+.newBadge[hidden]{display:none}
+.newBadge svg{width:12px;height:12px;flex:none}
+@keyframes nb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .filterNote{text-align:center;font-size:12px;color:var(--sub);margin:-6px 0 10px}
 .person.a{background:#FFF6EC}
 .person.b{background:#E8F3FD}
@@ -215,6 +219,7 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
   <div class="people">
     <button class="person a" data-who="a"><img src="img/avatar_white.png" alt=""><span>현우</span></button>
     <button class="person b" data-who="b"><img src="img/avatar_purple.png" alt=""><span>서영</span></button>
+    <button class="newBadge" id="newBadge" hidden><svg><use href="#i-heart"/></svg><span id="newBadgeText"></span></button>
   </div>
   <div class="filterNote" id="filterNote" hidden></div>
 
@@ -346,9 +351,26 @@ async function serverApi(body){
   if(!out.ok) throw {code:'server'};
   return out.data;
 }
-async function load(){try{events=(await api()).events||[];render();}catch(e){if(e.code!=='auth')toast('불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');}}
+// 새 일정 표시: 이미 본 일정 번호를 이 기기에 기억해 두고, 모르는 일정이 있으면 알려 줌
+const SEEN_KEY='cal-seen';
+const getSeen=()=>new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'));
+const putSeen=set=>localStorage.setItem(SEEN_KEY,JSON.stringify([...set]));
+function afterFetch(){if(localStorage.getItem(SEEN_KEY)===null)putSeen(new Set(events.map(e=>e.id)));}  // 처음 쓰는 기기는 전부 본 걸로
+function unseenEvents(){const seen=getSeen();return events.filter(e=>!seen.has(e.id));}
+function updateNew(){
+  const u=unseenEvents(), n=new Set(u.map(e=>e.groupId||e.id)).size;  // 기간 반복은 1건으로 셈
+  $('newBadge').hidden=!n;$('newBadgeText').textContent=`새 일정 ${n}`;
+}
+$('newBadge').onclick=()=>{
+  const u=unseenEvents();if(!u.length)return;
+  const first=u.map(e=>e.date).sort()[0];
+  putSeen(new Set(events.map(e=>e.id)));
+  selected=first;const [y,m]=first.split('-').map(Number);view=new Date(y,m-1,1);render();
+};
+async function load(){try{events=(await api()).events||[];afterFetch();render();}catch(e){if(e.code!=='auth')toast('불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');}}
 
 function render(){
+  updateNew();
   const y=view.getFullYear(), m=view.getMonth();
   $('monthLabel').textContent=`${y}년 ${m+1}월`;
   const map=byDate();
@@ -439,13 +461,15 @@ $('form').onsubmit=async e=>{
   if(fWho!=='both')localStorage.setItem('cal-me',fWho);
   const groupId=(isRange&&dates.length>1)?Date.now().toString(36)+Math.random().toString(36).slice(2,6):(editing?editing.groupId:'');
   try{
-    let data;
+    let data;const savedIds=[];
     for(const d of dates){
       const ev={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'-'+d.replace(/-/g,''),
         date:d,title,slot:'',who:fWho,color:fColor,groupId,createdAt:editing?editing.createdAt:Date.now()};
-      data=await api({action:'save',event:ev});
+      data=await api({action:'save',event:ev});savedIds.push(ev.id);
     }
-    events=data.events; selected=dates[0];
+    events=data.events;
+    {const seen=getSeen();savedIds.forEach(i=>seen.add(i));putSeen(seen);}  // 내가 등록한 건 '새 일정'이 아님
+     selected=dates[0];
     const [y,m]=dates[0].split('-').map(Number);view=new Date(y,m-1,1);
     closeForm();render();
     toast(editing?'수정했어요':(dates.length>1?`${dates.length}일 일정 등록했어요`:'등록했어요'));
@@ -473,7 +497,7 @@ $('delBtn').onclick=async()=>{
 };
 $('lockForm').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim();if(!v)return;
   localStorage.setItem(CODE_KEY,v);$('lock').hidden=true;
-  try{events=(await api()).events;render();}catch(err){if(err.code==='auth')$('lockMsg').textContent='암호가 맞지 않아요.';}};
+  try{events=(await api()).events;afterFetch();render();}catch(err){if(err.code==='auth')$('lockMsg').textContent='암호가 맞지 않아요.';}};
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 // 앱을 열 때마다 2초. 홈 화면 앱은 닫아도 뒤에 남아 있는 경우가 많아서,
@@ -513,7 +537,7 @@ function maybeIntro(fromBackground){
 }
 function closeIntro(){const el=$('intro');if(el.hidden)return;el.classList.add('bye');setTimeout(()=>{el.hidden=true;},450);}
 $('intro').onclick=closeIntro;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeIntro(true);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){maybeIntro(true);if($('dim').hidden)load();}});
 maybeIntro();
 
 
