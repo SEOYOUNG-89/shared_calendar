@@ -20,6 +20,7 @@
   --ink:#1F3448; --sub:#5B7085; --line:#C4D9EA; --card:#FFFFFF;
   --violet:#3F9BE0; --violet-d:#2A7FC4; --sun:#E0335C; --sat:#3E55D6;
   --pink:#FFD9E5; --yellow:#FFEDC4; --purple:#E6D6FF; --blue:#D4E6FF; --green:#D8F0D5;
+  --gray:#E8ECF0; --sky:#CCEEFB; --mint:#CDF1E2; --orange:#FFE0C9; --red:#FFD3D3;
 }
 button,input{font-family:inherit}
 /* 주아는 굵기가 한 가지라, 억지로 굵게 만들지 않도록(글자 번짐 방지) */
@@ -80,6 +81,7 @@ header .spark{position:absolute;right:14px;top:4px;width:28px}
 .chip span{overflow:hidden;text-overflow:clip;letter-spacing:-.3px}
 .more{font-size:10px;color:var(--sub);padding-left:3px}
 .pink{background:var(--pink)} .yellow{background:var(--yellow)} .purple{background:var(--purple)} .blue{background:var(--blue)} .green{background:var(--green)}
+.gray{background:var(--gray)} .sky{background:var(--sky)} .mint{background:var(--mint)} .orange{background:var(--orange)} .red{background:var(--red)}
 
 /* 선택한 날 */
 .day{margin-top:14px;padding:14px 12px 12px}
@@ -110,9 +112,6 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 .dateRow span{color:var(--sub);font-weight:700}
 .rangeToggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);margin-top:7px;cursor:pointer}
 .rangeToggle input{width:16px;height:16px}
-.slots{display:flex;gap:8px}
-.slots button{flex:1;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;font-family:inherit}
-.slots button.on{border-color:var(--violet);background:#EEF7FE}
 .who{display:flex;gap:8px}
 .who button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;padding:0 4px;white-space:nowrap}
 .who button img{width:28px}
@@ -124,7 +123,7 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 .item .pair img{width:38px}
 .item .pair img:last-child{margin-left:-16px}
 .who button.on{border-color:var(--violet);background:#EEF7FE}
-.colors{display:flex;gap:10px}
+.colors{display:grid;grid-template-columns:repeat(5,32px);gap:10px}
 .colors button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
 .colors button.on{box-shadow:0 0 0 2.5px var(--violet)}
 .btns{display:flex;gap:8px;margin-top:16px}
@@ -139,7 +138,7 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 #intro .box{position:relative;width:min(78vw,330px);display:flex;flex-direction:column;align-items:center;text-align:center}
 #intro .cal{width:24%;aspect-ratio:1;height:auto;margin-bottom:6px;filter:drop-shadow(0 0 10px #ffffff90)}
 #intro svg.fx{aspect-ratio:1;height:auto}
-#intro h1{margin:0;font-size:clamp(30px,10vw,42px);color:#fff;letter-spacing:1px;text-shadow:0 0 12px #FFB8D9,0 0 26px #B48CFF,0 2px 0 #5B3F8C}
+#intro h1{margin:0;white-space:nowrap;font-size:clamp(24px,7.4vw,34px);color:#fff;letter-spacing:1px;text-shadow:0 0 12px #FFB8D9,0 0 26px #B48CFF,0 2px 0 #5B3F8C}
 #intro .sub{margin:10px 0 22px;padding:7px 18px;border-radius:999px;background:#ffffff26;color:#fff;border:1px solid #ffffff55;font-size:15px;box-shadow:0 0 14px #ffffff30}
 #intro .chars{width:86%}
 #intro .fx{position:absolute;pointer-events:none}
@@ -175,8 +174,8 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
 #intro::before{content:"";position:absolute;inset:0;background:linear-gradient(#FFD9E6 0%,#DCEFFD 40%,#EEF7FE 75%,#F7FBFF);opacity:0;transition:opacity .55s ease-in}
 #intro.dawn::before{opacity:1}
 #intro .box{z-index:1}
-#intro .sky{inset:0;transition:opacity .45s}
-#intro.dawn .sky{opacity:0}
+#intro .nsky{inset:0;transition:opacity .45s}
+#intro.dawn .nsky{opacity:0}
 #intro h1,#intro .sub{transition:color .3s .3s,text-shadow .3s .3s,background .3s .3s,border-color .3s .3s}
 #intro.dawn h1{color:#3B2A2A;text-shadow:none}
 #intro.dawn .sub{background:#fff;color:#2E3A47;border-color:#D6E6F3}
@@ -235,8 +234,6 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
       <label class="rangeToggle" id="rangeToggleWrap"><input type="checkbox" id="rangeToggle"> 여러 날 한번에 등록(기간 반복)</label>
     </div>
     <div class="f"><label>일정</label><input id="fTitle" maxlength="40" placeholder="예: 점심 약속" required autocomplete="off"></div>
-    <div class="f"><label>때 (선택)</label>
-      <div class="slots" id="slots"><button type="button" data-s="am">오전</button><button type="button" data-s="pm">오후</button><button type="button" data-s="eve">저녁</button></div></div>
     <div class="f"><label>누구 일정</label>
       <div class="who">
         <button type="button" data-who="a"><img src="img/avatar_white.png" alt="">현우</button>
@@ -259,7 +256,7 @@ footer .hr{position:absolute;right:12%;top:40px;width:36px}
     <svg class="fx ray" style="left:16%;top:1%;width:11%;scale:-1 1;--d:0.81s"><use href="#i-rays"/></svg>
     <svg class="fx ray" style="right:16%;top:1%;width:11%;--d:0.81s"><use href="#i-rays"/></svg>
     <svg class="cal"><use href="#i-calheart"/></svg>
-    <h1>공용 캘린더 !!</h1>
+    <h1>2027년도 행복하자</h1>
     <div class="sub">우리의 일정을 함께 기록해요</div>
     <svg class="fx tw" style="right:-2%;top:53%;width:8%;--d:0.80s"><use href="#i-spark"/></svg>
     <svg class="fx ray" style="right:1%;top:46%;width:11%;--d:0.80s"><use href="#i-rays"/></svg>
@@ -297,8 +294,7 @@ const avatarHtml=w=>w==='both'
   ?`<span class="pair"><img src="${AVATAR.a}" alt=""><img src="${AVATAR.b}" alt=""></span>`
   :`<img src="${AVATAR[w]}" alt="">`;
 const DEFAULT_COLOR={a:'pink',b:'blue',both:'yellow'};
-const SLOTS={am:'오전',pm:'오후',eve:'저녁'}, SLOT_ORDER={am:1,pm:2,eve:3};
-const COLORS=['pink','yellow','purple','blue','green'];
+const COLORS=['gray','blue','sky','mint','green','yellow','orange','red','pink','purple'];
 const DOW=['일','월','화','수','목','금','토'];
 const CODE_KEY='cal-code';
 
@@ -308,13 +304,13 @@ const today=new Date(); const todayKey=key(today);
 let view=new Date(today.getFullYear(),today.getMonth(),1);
 let selected=todayKey;
 let events=[];
-let editing=null, fWho='a', fColor='', fSlot='', filter='';
+let editing=null, fWho='a', fColor='', filter='';
 // 로컬(파일로 열기·localhost)에서 서버가 없으면 이 기기에만 저장하는 미리보기 모드
 const LOCAL_OK=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let offline=false;
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sortEv=(a,b)=>(SLOT_ORDER[a.slot]||0)-(SLOT_ORDER[b.slot]||0)||a.createdAt-b.createdAt;
+const sortEv=(a,b)=>a.createdAt-b.createdAt;
 const byDate=()=>{const m={};events.filter(e=>!filter||e.who===filter||e.who==='both').forEach(e=>(m[e.date]=m[e.date]||[]).push(e));Object.values(m).forEach(l=>l.sort(sortEv));return m;};
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,1800);}
@@ -369,9 +365,8 @@ function renderDay(map){
   $('dayLabel').textContent=`${mo}월 ${da}일 (${DOW[d.getDay()]})`;
   const list=(map||byDate())[selected]||[];
   $('dayList').innerHTML=list.length?list.map(e=>{
-    const t=SLOTS[e.slot]||'하루 종일';
     return `<div class="item ${e.color||DEFAULT_COLOR[e.who]}" data-id="${e.id}">${avatarHtml(e.who)}
-      <div><div class="t">${esc(e.title)}</div><div class="h">${NAMES[e.who]} · ${t}</div></div><span class="dots">···</span></div>`;
+      <div><div class="t">${esc(e.title)}</div><div class="h">${NAMES[e.who]}</div></div><span class="dots">···</span></div>`;
   }).join(''):'<div class="empty">일정이 없어요</div>';
 }
 
@@ -396,8 +391,6 @@ $('dayList').onclick=e=>{const it=e.target.closest('.item');if(it)openForm(event
 // 입력창
 $('colors').innerHTML=COLORS.map(c=>`<button type="button" class="${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
 function setWho(w){fWho=w;document.querySelectorAll('.who button').forEach(b=>b.classList.toggle('on',b.dataset.who===w));}
-function setSlot(v){fSlot=v;document.querySelectorAll('#slots button').forEach(b=>b.classList.toggle('on',b.dataset.s===v));}
-$('slots').onclick=e=>{const b=e.target.closest('button');if(b)setSlot(fSlot===b.dataset.s?'':b.dataset.s);};
 function setColor(c){fColor=c;document.querySelectorAll('#colors button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));}
 document.querySelector('.who').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(fColor===DEFAULT_COLOR[fWho])setColor(DEFAULT_COLOR[b.dataset.who]);setWho(b.dataset.who);};
@@ -413,7 +406,6 @@ function openForm(ev){
   $('formTitle').textContent=ev?'일정 수정':'일정 등록';
   $('fDate').value=ev?ev.date:selected;
   $('fTitle').value=ev?ev.title:'';
-  setSlot(ev?(ev.slot||''):'');
   const w=ev?ev.who:(localStorage.getItem('cal-me')||'a');
   setWho(w); setColor(ev?(ev.color||DEFAULT_COLOR[w]):DEFAULT_COLOR[w]);
   $('rangeToggleWrap').hidden=!!ev; setRange(false); $('fEndDate').value='';
@@ -441,7 +433,7 @@ $('form').onsubmit=async e=>{
     let data;
     for(const d of dates){
       const ev={id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'-'+d.replace(/-/g,''),
-        date:d,title,slot:fSlot,who:fWho,color:fColor,groupId,createdAt:editing?editing.createdAt:Date.now()};
+        date:d,title,slot:'',who:fWho,color:fColor,groupId,createdAt:editing?editing.createdAt:Date.now()};
       data=await api({action:'save',event:ev});
     }
     events=data.events; selected=dates[0];
@@ -502,7 +494,7 @@ function introFx(){
   let sky='';
   for(let k=0;k<45;k++)sky+=`<i class="dyn st" style="left:${R(0,100)}%;top:${R(0,75)}%;--w:${R(1.5,3.5)}px;--t:${R(.5,1.3)}s;--d:${R(0,1)}s"></i>`;
   sky+=`<i class="dyn sh" style="left:-5%;top:8%;--d:.25s"></i><i class="dyn sh" style="left:30%;top:2%;--d:.9s"></i>`;
-  el.insertAdjacentHTML('afterbegin',`<div class="dyn sky">${sky}</div>`+h);
+  el.insertAdjacentHTML('afterbegin',`<div class="dyn nsky">${sky}</div>`+h);
 }
 function maybeIntro(fromBackground){
   if(fromBackground&&(!hiddenAt||Date.now()-hiddenAt<AWAY_GAP))return;

@@ -11,7 +11,7 @@ let n = 0;
 const ev = (day, title, who, color, slot = '') =>
   ({ id: 'demo' + (++n), date: `${ym}-${String(day).padStart(2, '0')}`, title, who, color, slot, createdAt: n });
 let events = [
-  ev(new Date().getDate(), '샘플 일정', 'a', 'pink', 'pm'),
+  ev(new Date().getDate(), '샘플 일정', 'a', 'pink'),
 ];
 const types = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json' };
 
